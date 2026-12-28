@@ -1,0 +1,63 @@
+local P = game:GetService("Players").LocalPlayer
+local U = game:GetService("UserInputService")
+local R = game:GetService("ReplicatedStorage")
+
+local G = Instance.new("ScreenGui", P:WaitForChild("PlayerGui"))
+G.Name = "VOID_HUB"
+G.ResetOnSpawn = false
+
+local F = Instance.new("Frame", G)
+F.Size = UDim2.fromOffset(250, 175)
+F.Position = UDim2.new(.5,-125,.5,-87)
+F.BackgroundColor3 = Color3.fromRGB(15,18,35)
+Instance.new("UICorner",F).CornerRadius=UDim.new(0,15)
+
+local S=Instance.new("UIStroke",F)
+S.Color=Color3.fromRGB(0,190,255)
+S.Thickness=2
+
+local T=Instance.new("TextLabel",F)
+T.Size=UDim2.new(1,0,0,45)
+T.BackgroundTransparency=1
+T.Text="✦ VOID HUB"
+T.TextColor3=Color3.fromRGB(0,190,255)
+T.Font=Enum.Font.GothamBold
+T.TextSize=23
+
+local jump,teleport=false,false
+
+local function button(text,y,callback)
+ local B=Instance.new("TextButton",F)
+ B.Size=UDim2.new(1,-24,0,45)
+ B.Position=UDim2.fromOffset(12,y)
+ B.BackgroundColor3=Color3.fromRGB(30,40,65)
+ B.TextColor3=Color3.new(1,1,1)
+ B.Font=Enum.Font.GothamBold
+ B.TextSize=14
+ B.Text=text.." OFF"
+ Instance.new("UICorner",B).CornerRadius=UDim.new(0,9)
+ local on=false
+ B.Activated:Connect(function()
+  on=not on
+  B.Text=text..(on and " ON" or " OFF")
+  callback(on)
+ end)
+end
+
+button("INFINITE JUMP",55,function(v) jump=v end)
+button("CLICK TELEPORT",108,function(v) teleport=v end)
+
+U.JumpRequest:Connect(function()
+ if jump then
+  local h=P.Character and P.Character:FindFirstChildOfClass("Humanoid")
+  if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end
+ end
+end)
+
+local mouse=P:GetMouse()
+mouse.Button1Down:Connect(function()
+ if teleport and mouse.Target then
+  local e=R:FindFirstChild("ClickTeleport")
+  if e then e:FireServer(mouse.Hit.Position) end
+ end
+end)
